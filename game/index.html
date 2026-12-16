@@ -1,0 +1,1016 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lantern Keeper — Spot the Difference</title>
+<style>
+  :root{
+    --ink:#f6ecd9; --ink-dim:#c9bda6; --bg:#10142b; --bg2:#1a2044;
+    --panel:#232a52; --card:#f3e7cf; --amber:#ffb84d; --amber2:#ff8a3d;
+    --teal:#39c2a5; --rose:#ff6b81; --line:rgba(246,236,217,.16);
+    --shadow:0 24px 60px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 520px at 18% -8%, rgba(255,184,77,.20), transparent 60%),
+      radial-gradient(900px 560px at 88% -12%, rgba(57,194,165,.16), transparent 60%),
+      linear-gradient(180deg,var(--bg2),var(--bg) 55%,#0b0e22);
+    min-height:100vh;
+  }
+  .wrap{max-width:1520px;margin:0 auto;padding:22px 26px 30px}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:16px}
+  .lamp{
+    width:58px;height:58px;border-radius:16px;flex:0 0 auto;
+    background:linear-gradient(160deg,#ffd98a,#ff9a3d);
+    box-shadow:0 10px 26px rgba(255,154,61,.35), inset 0 0 0 2px rgba(255,255,255,.35);
+    display:grid;place-items:center;font-size:30px;
+  }
+  h1{font-size:34px;line-height:1.05;margin:0;letter-spacing:.2px;font-weight:800}
+  h1 .thin{font-weight:300;color:var(--amber)}
+  .tagline{margin:5px 0 0;color:var(--ink-dim);font-size:15px}
+  .levels{display:flex;gap:10px;align-items:center}
+  .lvl-btn{
+    appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.05);
+    color:var(--ink);border-radius:999px;padding:10px 16px;font-size:14px;font-weight:650;
+    cursor:pointer;transition:.18s;
+  }
+  .lvl-btn:hover{background:rgba(255,255,255,.12);transform:translateY(-1px)}
+  .lvl-btn.active{background:linear-gradient(160deg,#ffc46b,#ff8a3d);color:#3a2103;border-color:transparent;
+    box-shadow:0 8px 20px rgba(255,154,61,.35)}
+  .lvl-btn .stars{color:#7a4a00;font-size:12px;margin-left:6px;letter-spacing:1px}
+  .lvl-btn:not(.active) .stars{color:var(--amber)}
+
+  .hud{
+    margin-top:20px;display:flex;align-items:stretch;gap:14px;flex-wrap:wrap;
+  }
+  .stat{
+    background:rgba(255,255,255,.055);border:1px solid var(--line);border-radius:16px;
+    padding:10px 18px;min-width:128px;
+  }
+  .stat .k{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-dim)}
+  .stat .v{font-size:26px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+  .stat.remain{background:linear-gradient(160deg,rgba(255,184,77,.22),rgba(255,138,61,.10));
+    border-color:rgba(255,184,77,.45)}
+  .stat.remain .v{color:var(--amber);font-size:32px}
+  .stat .v small{font-size:15px;color:var(--ink-dim);font-weight:600}
+  .dots{display:flex;gap:7px;align-items:center;padding:0 4px}
+  .dot{width:15px;height:15px;border-radius:50%;border:2px solid rgba(246,236,217,.4);
+    transition:.25s}
+  .dot.on{background:var(--teal);border-color:var(--teal);box-shadow:0 0 12px rgba(57,194,165,.7)}
+  .spacer{flex:1}
+  .actions{display:flex;gap:10px;align-items:center}
+  .btn{
+    appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);
+    border-radius:13px;padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer;transition:.18s;
+  }
+  .btn:hover{background:rgba(255,255,255,.13);transform:translateY(-1px)}
+  .btn:disabled{opacity:.38;cursor:default;transform:none}
+  .btn.primary{background:linear-gradient(160deg,#ffc46b,#ff8a3d);color:#3a2103;border-color:transparent;
+    box-shadow:0 10px 24px rgba(255,154,61,.32)}
+  .btn kbd{font:inherit;font-size:11px;opacity:.65;border:1px solid currentColor;border-radius:5px;
+    padding:0 5px;margin-left:7px}
+
+  .board{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .scene-card{
+    background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));
+    border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:var(--shadow);
+  }
+  .scene-head{display:flex;justify-content:space-between;align-items:center;padding:2px 6px 12px}
+  .scene-head .name{font-weight:800;font-size:16px;letter-spacing:.02em}
+  .scene-head .sub{color:var(--ink-dim);font-size:13px}
+  .pill{font-size:12px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;
+    padding:5px 11px;border-radius:999px;background:rgba(57,194,165,.16);color:#7fe3cb;
+    border:1px solid rgba(57,194,165,.4)}
+  .pill.alt{background:rgba(255,184,77,.14);color:var(--amber);border-color:rgba(255,184,77,.42)}
+  .stage{
+    position:relative;border-radius:15px;overflow:hidden;aspect-ratio:4/3;
+    outline:none;cursor:crosshair;background:#1b2148;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.35);
+  }
+  .stage:focus-visible{box-shadow:0 0 0 3px var(--amber), inset 0 0 0 1px rgba(0,0,0,.35)}
+  .stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .marker{
+    position:absolute;transform:translate(-50%,-50%);border-radius:50%;
+    border:3.5px solid #2ee6a8;box-shadow:0 0 0 2.5px rgba(10,40,30,.55),0 0 18px rgba(46,230,168,.85);
+    pointer-events:none;animation:pop .38s cubic-bezier(.2,1.6,.4,1);
+  }
+  .marker b{
+    position:absolute;top:-13px;right:-13px;width:24px;height:24px;border-radius:50%;
+    background:#2ee6a8;color:#06382a;font-size:13px;display:grid;place-items:center;
+    box-shadow:0 3px 9px rgba(0,0,0,.4);
+  }
+  @keyframes pop{0%{scale:.3;opacity:0}100%{scale:1;opacity:1}}
+  .miss{
+    position:absolute;transform:translate(-50%,-50%);color:var(--rose);font-size:34px;font-weight:900;
+    text-shadow:0 2px 10px rgba(0,0,0,.65);pointer-events:none;animation:missfade .8s forwards;
+  }
+  @keyframes missfade{0%{opacity:1;scale:1.35}70%{opacity:1}100%{opacity:0;scale:.9}}
+  .hintring{
+    position:absolute;transform:translate(-50%,-50%);border-radius:50%;
+    border:3px dashed var(--amber);pointer-events:none;
+    animation:hintpulse 1s ease-in-out 3;
+  }
+  @keyframes hintpulse{0%,100%{scale:.82;opacity:.55}50%{scale:1.12;opacity:1}}
+  .reticle{
+    position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;
+    border:2.5px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.45),0 0 16px rgba(255,255,255,.6);
+    pointer-events:none;display:none;
+  }
+  .reticle::before,.reticle::after{content:"";position:absolute;background:#fff}
+  .reticle::before{left:50%;top:-9px;width:2.5px;height:12px;transform:translateX(-50%);
+    box-shadow:0 53px 0 #fff}
+  .reticle::after{top:50%;left:-9px;height:2.5px;width:12px;transform:translateY(-50%);
+    box-shadow:53px 0 0 #fff}
+  .stage.kb .reticle{display:block}
+  .shake{animation:shake .32s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}
+    55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+
+  .foot{margin-top:18px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;
+    color:var(--ink-dim);font-size:14px}
+  .foot b{color:var(--ink)}
+  .msg{min-height:22px;font-weight:650;color:var(--amber)}
+  .msg.good{color:#7fe3cb}.msg.bad{color:var(--rose)}
+
+  .overlay{
+    position:fixed;inset:0;background:rgba(8,10,26,.66);backdrop-filter:blur(5px);
+    display:none;place-items:center;z-index:20;padding:20px;
+  }
+  .overlay.show{display:grid}
+  .win-card{
+    background:linear-gradient(170deg,#2a3160,#1c2247);border:1px solid rgba(255,184,77,.4);
+    border-radius:26px;padding:38px 46px;text-align:center;box-shadow:var(--shadow);
+    max-width:520px;width:100%;animation:pop .4s cubic-bezier(.2,1.4,.4,1);
+  }
+  .win-card .big-stars{font-size:52px;letter-spacing:10px;color:var(--amber);
+    text-shadow:0 6px 24px rgba(255,184,77,.5)}
+  .win-card h2{margin:10px 0 4px;font-size:32px}
+  .win-card p{color:var(--ink-dim);margin:6px 0 20px;font-size:16px;line-height:1.55}
+  .win-stats{display:flex;gap:12px;justify-content:center;margin-bottom:24px;flex-wrap:wrap}
+  .win-stats .stat{min-width:104px}
+  @media (max-width:980px){
+    .board{grid-template-columns:1fr}
+    h1{font-size:27px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="lamp" aria-hidden="true">🏮</div>
+      <div>
+        <h1>The Lantern Keeper <span class="thin">· spot the difference</span></h1>
+        <p class="tagline" id="tagline">Two pictures, ten quiet changes. Click a difference in either picture.</p>
+      </div>
+    </div>
+    <nav class="levels" id="levels" aria-label="Levels"></nav>
+  </header>
+
+  <section class="hud" aria-label="Game status">
+    <div class="stat remain"><div class="k">Still hidden</div>
+      <div class="v"><span id="remain">10</span> <small>to find</small></div></div>
+    <div class="stat"><div class="k">Found</div>
+      <div class="v"><span id="found">0</span><small> / 10</small></div></div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <div class="stat"><div class="k">Time</div><div class="v" id="time">0:00</div></div>
+    <div class="stat"><div class="k">Score</div><div class="v" id="score">1000</div></div>
+    <div class="stat"><div class="k">Mistakes</div><div class="v" id="mistakes">0</div></div>
+    <div class="spacer"></div>
+    <div class="actions">
+      <button class="btn" id="hintBtn">💡 Hint <span id="hintsLeft">(3)</span><kbd>H</kbd></button>
+      <button class="btn" id="soundBtn" aria-pressed="true">🔊 Sound</button>
+      <button class="btn" id="restartBtn">↺ Restart<kbd>R</kbd></button>
+    </div>
+  </section>
+
+  <main class="board">
+    <section class="scene-card">
+      <div class="scene-head">
+        <div><div class="name" id="sceneNameA">Lantern Cottage</div>
+        <div class="sub">The picture as the keeper left it</div></div>
+        <span class="pill">Original</span>
+      </div>
+      <div class="stage" id="stageA" tabindex="0" role="application"
+           aria-label="Original picture. Use arrow keys to move the ring, Enter to guess."></div>
+    </section>
+    <section class="scene-card">
+      <div class="scene-head">
+        <div><div class="name" id="sceneNameB">Lantern Cottage</div>
+        <div class="sub">Someone has been here since…</div></div>
+        <span class="pill alt">Altered</span>
+      </div>
+      <div class="stage" id="stageB" tabindex="0" role="application"
+           aria-label="Altered picture. Use arrow keys to move the ring, Enter to guess."></div>
+    </section>
+  </main>
+
+  <div class="foot">
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    <div><b>Mouse</b> click either picture &nbsp;·&nbsp; <b>Keyboard</b> Tab to a picture,
+      arrows move the ring, Enter guesses &nbsp;·&nbsp; <b>H</b> hint &nbsp;·&nbsp; <b>R</b> restart</div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="win-card" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <div class="big-stars" id="winStars">★★★</div>
+    <h2 id="winTitle">Every lantern accounted for!</h2>
+    <p id="winText"></p>
+    <div class="win-stats">
+      <div class="stat"><div class="k">Time</div><div class="v" id="winTime">0:00</div></div>
+      <div class="stat"><div class="k">Score</div><div class="v" id="winScore">0</div></div>
+      <div class="stat"><div class="k">Mistakes</div><div class="v" id="winMistakes">0</div></div>
+    </div>
+    <div class="actions" style="justify-content:center">
+      <button class="btn" id="againBtn">↺ Play again</button>
+      <button class="btn primary" id="nextBtn">Next scene →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   The Lantern Keeper — an original spot-the-difference game.
+   Three hand-drawn SVG scenes, ten differences each.
+   No network, no assets: everything below is generated.
+   ============================================================ */
+const W = 800, H = 600;
+
+/* ---------- tiny SVG helpers ---------- */
+const stars = (n, seed) => {
+  let s = seed, out = "";
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < n; i++) {
+    const x = (rnd() * W).toFixed(0), y = (rnd() * 300).toFixed(0),
+          r = (rnd() * 1.7 + .7).toFixed(1), o = (rnd() * .55 + .35).toFixed(2);
+    out += `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff7e0" opacity="${o}"/>`;
+  }
+  return out;
+};
+const pine = (x, y, s, c1, c2) => `
+  <g transform="translate(${x} ${y}) scale(${s})">
+    <rect x="-5" y="52" width="10" height="26" rx="3" fill="#5b3a26"/>
+    <path d="M0 -78 L34 6 L16 6 L42 52 L-42 52 L-16 6 L-34 6 Z" fill="${c1}"/>
+    <path d="M0 -78 L34 6 L16 6 L30 34 L0 34 Z" fill="${c2}" opacity=".55"/>
+  </g>`;
+const roundTree = (x, y, s, c1, c2) => `
+  <g transform="translate(${x} ${y}) scale(${s})">
+    <path d="M-6 78 Q-2 30 0 0 Q2 30 6 78 Z" fill="#6b4429"/>
+    <circle cx="-34" cy="-16" r="34" fill="${c1}"/><circle cx="34" cy="-16" r="34" fill="${c1}"/>
+    <circle cx="0" cy="-46" r="42" fill="${c2}"/><circle cx="-16" cy="-30" r="30" fill="${c2}"/>
+    <circle cx="18" cy="-26" r="26" fill="${c1}" opacity=".8"/>
+  </g>`;
+const lantern = (x, y, s, glow, body) => `
+  <g transform="translate(${x} ${y}) scale(${s})">
+    <circle r="30" fill="${glow}" opacity=".28"/>
+    <line x1="0" y1="-34" x2="0" y2="-16" stroke="#2c2340" stroke-width="3"/>
+    <rect x="-11" y="-17" width="22" height="7" rx="3" fill="#2c2340"/>
+    <path d="M-14 -10 Q0 -16 14 -10 L11 16 Q0 22 -11 16 Z" fill="${body}"/>
+    <ellipse cx="0" cy="3" rx="6.5" ry="10" fill="#fff3cf"/>
+    <rect x="-10" y="17" width="20" height="6" rx="3" fill="#2c2340"/>
+    <line x1="0" y1="23" x2="0" y2="34" stroke="#e2543e" stroke-width="3.5" stroke-linecap="round"/>
+  </g>`;
+const cat = (x, y, s, fur, bell) => `
+  <g transform="translate(${x} ${y}) scale(${s})">
+    <path d="M26 6 Q52 -6 46 -34" fill="none" stroke="${fur}" stroke-width="11" stroke-linecap="round"/>
+    <ellipse cx="0" cy="8" rx="30" ry="22" fill="${fur}"/>
+    <circle cx="-24" cy="-12" r="17" fill="${fur}"/>
+    <path d="M-38 -24 L-34 -40 L-24 -28 Z" fill="${fur}"/>
+    <path d="M-20 -28 L-12 -42 L-8 -26 Z" fill="${fur}"/>
+    <circle cx="-30" cy="-13" r="2.6" fill="#223"/><circle cx="-17" cy="-13" r="2.6" fill="#223"/>
+    <path d="M-26 -6 Q-23 -3 -20 -6" stroke="#223" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M-40 -18 L-52 -20 M-40 -12 L-52 -10" stroke="#e8e2d4" stroke-width="1.8" stroke-linecap="round"/>
+    <rect x="-34" y="0" width="22" height="6" rx="3" fill="#c9403d" transform="rotate(-8 -23 3)"/>
+    ${bell ? `<circle cx="-23" cy="9" r="5" fill="#ffd166" stroke="#c98a1b" stroke-width="1.5"/>` : ""}
+    <ellipse cx="-12" cy="27" rx="10" ry="5" fill="${fur}"/><ellipse cx="14" cy="27" rx="10" ry="5" fill="${fur}"/>
+  </g>`;
+const mushroom = (x, y, s, cap) => `
+  <g transform="translate(${x} ${y}) scale(${s})">
+    <path d="M-7 0 L-5 -20 L5 -20 L7 0 Z" fill="#f2e3c6"/>
+    <path d="M-24 -18 Q0 -46 24 -18 Q0 -10 -24 -18 Z" fill="${cap}"/>
+    <circle cx="-10" cy="-26" r="3.4" fill="#fff3e0"/><circle cx="7" cy="-31" r="2.6" fill="#fff3e0"/>
+    <circle cx="14" cy="-22" r="2" fill="#fff3e0"/>
+  </g>`;
+const flower = (x, y, s, petal) => `
+  <g transform="translate(${x} ${y}) scale(${s})">
+    <path d="M0 0 Q3 -16 0 -30" stroke="#3f7d4e" stroke-width="3.5" fill="none"/>
+    <ellipse cx="-8" cy="-12" rx="8" ry="4" fill="#4c9459" transform="rotate(-28 -8 -12)"/>
+    ${[0,72,144,216,288].map(a =>
+      `<ellipse cx="0" cy="-40" rx="6" ry="10" fill="${petal}" transform="rotate(${a} 0 -32)"/>`).join("")}
+    <circle cx="0" cy="-32" r="5.5" fill="#ffd166"/>
+  </g>`;
+const bird = (x, y, s, body, flip) => `
+  <g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})">
+    <ellipse cx="0" cy="0" rx="17" ry="12" fill="${body}"/>
+    <circle cx="14" cy="-9" r="9" fill="${body}"/>
+    <path d="M22 -10 L33 -7 L22 -4 Z" fill="#f2a541"/>
+    <circle cx="16" cy="-11" r="2.2" fill="#223"/>
+    <path d="M-4 -4 Q-16 -14 -6 4 Q2 8 6 2" fill="#00000033"/>
+    <path d="M-15 2 L-30 -4 L-27 8 Z" fill="${body}"/>
+    <path d="M-2 11 L-2 19 M6 11 L6 19" stroke="#8a5a2b" stroke-width="2.4" stroke-linecap="round"/>
+  </g>`;
+const cloud = (x, y, s, c, o) => `
+  <g transform="translate(${x} ${y}) scale(${s})" fill="${c}" opacity="${o}">
+    <ellipse cx="0" cy="0" rx="58" ry="21"/><ellipse cx="-34" cy="7" rx="38" ry="16"/>
+    <ellipse cx="36" cy="7" rx="42" ry="17"/><ellipse cx="2" cy="-14" rx="36" ry="18"/>
+  </g>`;
+
+/* ============================================================
+   Scene 1 — Lantern Cottage
+   v = 0 original, v = 1 altered. Each `v ?` is one difference.
+   ============================================================ */
+function sceneCottage(v) {
+  const bulb = (x, y, c) =>
+    `<circle cx="${x}" cy="${y}" r="17" fill="${c}" opacity=".30"/>
+     <circle cx="${x}" cy="${y}" r="7.5" fill="${c}" stroke="#3a2c14" stroke-width="1.6"/>`;
+  const smoke = v
+    ? `<path d="M542 184 q14 -18 2 -34 q-10 -14 4 -28" fill="none" stroke="#dfe6f5"
+         stroke-width="9" stroke-linecap="round" opacity=".75"/>`
+    : `<path d="M542 184 q14 -18 2 -34 q-10 -14 4 -28" fill="none" stroke="#dfe6f5"
+         stroke-width="9" stroke-linecap="round" opacity=".75"/>
+       <circle cx="560" cy="108" r="13" fill="#e8eef9" opacity=".8"/>
+       <circle cx="578" cy="94" r="9" fill="#e8eef9" opacity=".65"/>`;
+  const moon = v
+    ? `<circle cx="688" cy="92" r="40" fill="#f7e8bd"/>
+       <circle cx="688" cy="92" r="58" fill="#f7e8bd" opacity=".16"/>
+       <circle cx="674" cy="80" r="7" fill="#e8d5a4"/><circle cx="700" cy="104" r="5" fill="#e8d5a4"/>`
+    : `<circle cx="688" cy="92" r="58" fill="#f7e8bd" opacity=".14"/>
+       <path d="M706 58 A40 40 0 1 0 706 126 A31 31 0 1 1 706 58 Z" fill="#f7e8bd"/>`;
+  return `
+  <defs>
+    <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#232a5e"/><stop offset=".55" stop-color="#4a3a72"/>
+      <stop offset="1" stop-color="#b45a6e"/>
+    </linearGradient>
+    <linearGradient id="grass1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3d6b4f"/><stop offset="1" stop-color="#234434"/>
+    </linearGradient>
+    <radialGradient id="winGlow" cx=".5" cy=".45" r=".75">
+      <stop offset="0" stop-color="#ffe9b0"/><stop offset="1" stop-color="#f5a83d"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#sky1)"/>
+  ${stars(70, 12345)}
+  ${moon}
+  ${cloud(150, 84, 1, "#3a3568", .85)}${cloud(430, 56, .8, "#443c74", .8)}
+  <path d="M0 330 Q160 268 340 318 T800 300 V600 H0 Z" fill="#2e4a5e"/>
+  <path d="M0 392 Q220 336 460 380 T800 366 V600 H0 Z" fill="url(#grass1)"/>
+  ${pine(52, 330, 1.25, "#1e4d3a", "#2a6b4c")}${pine(118, 352, .95, "#23573f", "#317a52")}
+  ${pine(742, 336, 1.2, "#1e4d3a", "#2a6b4c")}${pine(692, 362, .85, "#23573f", "#317a52")}
+  ${roundTree(150, 392, 1.15, "#2f6b45", "#3f8a55")}
+
+  <!-- cottage -->
+  <g>
+    <rect x="292" y="300" width="252" height="196" rx="10" fill="#f0dfc2"/>
+    <rect x="292" y="300" width="252" height="196" rx="10" fill="#000" opacity=".06"/>
+    ${[330, 372, 414, 456].map(y =>
+      `<line x1="296" y1="${y}" x2="540" y2="${y}" stroke="#d9c39c" stroke-width="3"/>`).join("")}
+    <path d="M262 308 L418 196 L574 308 L544 308 L418 224 L292 308 Z" fill="#8a3b3b"/>
+    <path d="M262 308 L418 196 L574 308 L552 308 L418 214 L284 308 Z" fill="#a34a44"/>
+    <rect x="522" y="196" width="40" height="96" rx="5" fill="#9c5a4a"/>
+    <rect x="516" y="188" width="52" height="14" rx="5" fill="#7c4438"/>
+    ${smoke}
+    <!-- round attic window -->
+    <circle cx="418" cy="272" r="25" fill="url(#winGlow)" stroke="#7c4a2d" stroke-width="7"/>
+    <line x1="418" y1="249" x2="418" y2="295" stroke="#7c4a2d" stroke-width="4"/>
+    <line x1="395" y1="272" x2="441" y2="272" stroke="#7c4a2d" stroke-width="4"/>
+    <!-- left window: lit vs dark -->
+    <g>
+      <rect x="318" y="340" width="66" height="78" rx="8"
+            fill="${v ? "#33406e" : "url(#winGlow)"}" stroke="#7c4a2d" stroke-width="7"/>
+      <line x1="351" y1="342" x2="351" y2="416" stroke="#7c4a2d" stroke-width="4"/>
+      <line x1="320" y1="379" x2="382" y2="379" stroke="#7c4a2d" stroke-width="4"/>
+      ${v ? `<circle cx="366" cy="360" r="6" fill="#f7e8bd" opacity=".85"/>`
+          : `<path d="M324 346 q10 34 2 66 l16 0 q-6 -34 -2 -66 Z" fill="#c9403d" opacity=".9"/>
+             <path d="M378 346 q-10 34 -2 66 l-16 0 q6 -34 2 -66 Z" fill="#c9403d" opacity=".9"/>`}
+      <rect x="310" y="420" width="82" height="13" rx="5" fill="#7c4a2d"/>
+      ${flower(330, 422, .62, "#ff8fab")}${flower(352, 424, .7, "#ffb84d")}${flower(374, 422, .62, "#ff8fab")}
+    </g>
+    <!-- right window -->
+    <g>
+      <rect x="452" y="340" width="66" height="78" rx="8" fill="url(#winGlow)"
+            stroke="#7c4a2d" stroke-width="7"/>
+      <line x1="485" y1="342" x2="485" y2="416" stroke="#7c4a2d" stroke-width="4"/>
+      <line x1="454" y1="379" x2="516" y2="379" stroke="#7c4a2d" stroke-width="4"/>
+      <path d="M458 346 q10 34 2 66 l16 0 q-6 -34 -2 -66 Z" fill="#2e7d6b" opacity=".92"/>
+      <path d="M512 346 q-10 34 -2 66 l-16 0 q6 -34 2 -66 Z" fill="#2e7d6b" opacity=".92"/>
+      <rect x="444" y="420" width="82" height="13" rx="5" fill="#7c4a2d"/>
+      ${flower(464, 422, .62, "#c39bff")}${flower(486, 424, .7, "#ff8fab")}${flower(508, 422, .62, "#c39bff")}
+    </g>
+    <!-- door + wreath -->
+    <path d="M398 496 V402 a20 20 0 0 1 40 0 V496 Z" fill="#7c4a2d"/>
+    <path d="M406 496 V408 a12 12 0 0 1 24 0 V496 Z" fill="#96603a"/>
+    <circle cx="428" cy="452" r="4.5" fill="#ffd166"/>
+    <g>
+      <circle cx="418" cy="398" r="17" fill="none" stroke="#2f7d4e" stroke-width="9"/>
+      <circle cx="406" cy="386" r="3.4" fill="#e2543e"/><circle cx="430" cy="386" r="3.4" fill="#e2543e"/>
+      <circle cx="418" cy="413" r="3.4" fill="#e2543e"/>
+      ${v ? "" : `<path d="M418 416 l-13 15 l9 3 l4 -8 l4 8 l9 -3 Z" fill="#e2543e"/>`}
+    </g>
+    <rect x="386" y="494" width="64" height="12" rx="5" fill="#8d99ae"/>
+  </g>
+
+  <!-- string lights: one bulb changes colour -->
+  <path d="M150 300 Q300 368 452 322" fill="none" stroke="#2c2340" stroke-width="3"/>
+  ${bulb(196, 322, "#ffd166")}${bulb(248, 338, "#ff8fab")}${bulb(302, 344, v ? "#39c2a5" : "#ffd166")}
+  ${bulb(356, 340, "#ff8fab")}${bulb(406, 330, "#ffd166")}
+  ${lantern(232, 430, 1.05, "#ffb84d", "#ff9a3d")}
+  ${lantern(612, 408, 1.2, "#ffb84d", "#e2543e")}
+
+  <!-- fence + cat (bell) -->
+  <g fill="#8a5a3b">
+    ${[58, 108, 158, 208].map(x =>
+      `<path d="M${x} 486 v-52 l9 -12 l9 12 v52 Z"/>`).join("")}
+    <rect x="48" y="448" width="196" height="10" rx="4"/><rect x="48" y="472" width="196" height="10" rx="4"/>
+  </g>
+  ${cat(192, 420, .92, "#e8934c", true)}
+  ${v ? "" : bird(348, 224, .95, "#5b8dd9", false)}
+
+  <!-- path, garden -->
+  <path d="M398 506 Q378 554 322 600 L528 600 Q464 546 440 506 Z" fill="#c9b18c"/>
+  <ellipse cx="408" cy="532" rx="30" ry="9" fill="#b39a72"/><ellipse cx="428" cy="562" rx="38" ry="11" fill="#b39a72"/>
+  ${mushroom(96, 548, 1.15, "#d64541")}${mushroom(140, 562, .8, "#e8873a")}
+  ${v ? mushroom(188, 552, .95, "#d64541") : ""}
+  ${flower(268, 548, 1, "#ff8fab")}${flower(300, 566, .85, "#c39bff")}${flower(560, 552, 1, "#ffb84d")}
+  ${flower(596, 572, .85, "#ff8fab")}${flower(664, 540, .95, "#c39bff")}${flower(706, 566, .8, "#ffb84d")}
+
+  <!-- watering can: colour swap -->
+  <g transform="translate(640 500)">
+    <path d="M-26 0 h52 l-6 40 h-40 Z" fill="${v ? "#e2543e" : "#39a5c2"}"/>
+    <path d="M26 6 L56 -14 l7 10 L32 18 Z" fill="${v ? "#c9403d" : "#2b84a0"}"/>
+    <circle cx="62" cy="-12" r="8" fill="${v ? "#a93232" : "#1f6a82"}"/>
+    <path d="M-26 4 Q-46 -16 -24 -26" fill="none" stroke="${v ? "#c9403d" : "#2b84a0"}" stroke-width="7"/>
+    <ellipse cx="0" cy="0" rx="26" ry="6" fill="#00000030"/>
+  </g>
+
+  <!-- signpost: arrow flips -->
+  <g transform="translate(96 470)">
+    <rect x="-5" y="-58" width="10" height="86" rx="4" fill="#7c4a2d"/>
+    <g transform="scale(${v ? -1 : 1} 1)">
+      <path d="M-6 -58 h74 l16 13 l-16 13 h-74 Z" fill="#96603a"/>
+    </g>
+    <text x="${v ? -40 : 40}" y="-38" text-anchor="middle" font-size="17" font-weight="800"
+          fill="#fff3d6" font-family="Georgia,serif">TEA</text>
+    ${lantern(0, -86, .72, "#ffb84d", "#ffb84d")}
+  </g>
+
+  <!-- flower pots by the door: one bloom colour -->
+  <g>
+    <path d="M330 496 h44 l-6 34 h-32 Z" fill="#b45a41"/>
+    ${flower(342, 498, .8, "#ff8fab")}${flower(362, 500, .72, v ? "#5b8dd9" : "#ffb84d")}
+    <path d="M462 496 h44 l-6 34 h-32 Z" fill="#b45a41"/>
+    ${flower(474, 498, .8, "#c39bff")}${flower(494, 500, .72, "#ff8fab")}
+  </g>
+  <ellipse cx="400" cy="592" rx="430" ry="26" fill="#000" opacity=".18"/>`;
+}
+
+/* ============================================================
+   Scene 2 — Harbor at Dusk
+   ============================================================ */
+function sceneHarbor(v) {
+  const gull = (x, y, s) => `
+    <g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="#f4f1e6"
+       stroke-width="4.5" stroke-linecap="round">
+      <path d="M-26 4 Q-12 -12 0 2 Q12 -12 26 4"/>
+    </g>`;
+  const crate = (x, y, fish) => `
+    <g transform="translate(${x} ${y})">
+      <rect x="-34" y="-16" width="68" height="36" rx="5" fill="#a9744f"/>
+      <rect x="-34" y="-16" width="68" height="10" rx="5" fill="#8a5a3b"/>
+      ${[-18, 0, 18].map(dx => `<line x1="${dx}" y1="-14" x2="${dx}" y2="18" stroke="#8a5a3b" stroke-width="4"/>`).join("")}
+      ${fish ? `<path d="M-16 -20 q14 -12 30 -2 q-14 10 -30 2 Z" fill="#9fc6d8"/>
+                <path d="M14 -22 l14 -8 l-2 14 Z" fill="#7fb2c9"/>
+                <circle cx="-8" cy="-22" r="2.4" fill="#223"/>` : ""}
+    </g>`;
+  return `
+  <defs>
+    <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b3a6e"/><stop offset=".6" stop-color="#c65d63"/>
+      <stop offset="1" stop-color="#f2a65a"/>
+    </linearGradient>
+    <linearGradient id="sea2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e88a5a"/><stop offset=".25" stop-color="#5a6fa8"/>
+      <stop offset="1" stop-color="#27355e"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#sky2)"/>
+  ${stars(34, 777)}
+  <circle cx="400" cy="348" r="86" fill="#ffd98a" opacity=".35"/>
+  <circle cx="400" cy="348" r="56" fill="#ffe3a3"/>
+  ${cloud(140, 96, 1.05, "#5a4a7d", .9)}${cloud(640, 74, .9, "#66538a", .9)}
+  ${cloud(452, 140, .7, "#7a5a86", .75)}
+  ${gull(238, 150, 1)}${gull(312, 112, .75)}${v ? "" : gull(560, 168, .9)}
+  <path d="M0 352 H800 V600 H0 Z" fill="url(#sea2)"/>
+  ${[372, 404, 440, 482, 530].map((y, i) =>
+    `<path d="M${330 - i * 26} ${y} q70 ${i % 2 ? -7 : 7} 140 0" fill="none"
+       stroke="#ffd98a" stroke-width="${5 - i * .6}" stroke-linecap="round" opacity="${.75 - i * .11}"/>`).join("")}
+  ${[[90,430],[180,486],[640,452],[716,512],[120,548],[560,556],[250,452]].map(([x,y]) =>
+    `<path d="M${x} ${y} q26 -7 52 0" fill="none" stroke="#cfe0f2" stroke-width="4"
+       stroke-linecap="round" opacity=".5"/>`).join("")}
+
+  <!-- headland + lighthouse: one stripe changes colour -->
+  <path d="M0 600 V430 Q90 392 196 428 Q268 452 300 600 Z" fill="#33415e"/>
+  <path d="M0 600 V470 Q110 436 210 466 Q262 486 282 600 Z" fill="#27334c"/>
+  <g>
+    <path d="M118 428 L132 238 h44 L190 428 Z" fill="#f4f1e6"/>
+    <path d="M126 356 L182 356 L186 398 L122 398 Z" fill="#d64541"/>
+    <path d="M133 278 L175 278 L178 316 L130 316 Z" fill="${v ? "#2e7d6b" : "#d64541"}"/>
+    <rect x="128" y="214" width="52" height="28" rx="5" fill="#2c3550"/>
+    <rect x="140" y="220" width="28" height="17" rx="3" fill="${v ? "#33406e" : "#ffd166"}"/>
+    <path d="M120 216 L154 188 L188 216 Z" fill="#8a3b3b"/>
+    <circle cx="154" cy="184" r="6" fill="#ffd166"/>
+    ${v ? "" : `<path d="M182 228 L420 286 L182 330 Z" fill="#ffe9b0" opacity=".20"/>`}
+    <rect x="142" y="386" width="24" height="42" rx="10" fill="#5b3a26"/>
+    <circle cx="160" cy="408" r="3" fill="#ffd166"/>
+  </g>
+  ${pine(238, 452, .9, "#1e4d3a", "#2a6b4c")}${pine(66, 470, .8, "#1e4d3a", "#2a6b4c")}
+  ${lantern(258, 512, .95, "#ffb84d", "#ff9a3d")}
+
+  <!-- big sailboat: sail emblem + flag colour -->
+  <g transform="translate(470 392)">
+    <path d="M6 -196 L6 -34 L118 -34 Z" fill="#fdf6e3"/>
+    <path d="M-8 -176 L-8 -34 L-96 -34 Z" fill="#f3e2c2"/>
+    ${v
+      ? `<path d="M44 -128 a26 26 0 1 0 18 44 a20 20 0 1 1 -18 -44 Z" fill="#5b8dd9"/>`
+      : `<path d="M52 -138 l8.5 19.5 21 2.4 -15.8 14.2 4.4 20.7 -18.1 -10.6 -18.1 10.6 4.4 -20.7
+               -15.8 -14.2 21 -2.4 Z" fill="#e8873a"/>`}
+    <line x1="0" y1="-212" x2="0" y2="-20" stroke="#5b3a26" stroke-width="7" stroke-linecap="round"/>
+    <path d="M0 -212 h52 l-13 13 l13 13 h-52 Z" fill="${v ? "#39c2a5" : "#d64541"}"/>
+    <path d="M-128 -26 h262 l-30 52 q-100 24 -202 0 Z" fill="#8a4a34"/>
+    <path d="M-128 -26 h262 l-8 15 h-246 Z" fill="#a95f42"/>
+    ${[-78, -34, 12, 58].map(x =>
+      `<circle cx="${x}" cy="8" r="10" fill="#ffd166" stroke="#5b3a26" stroke-width="4"/>`).join("")}
+    <path d="M-96 44 q96 26 192 0" fill="none" stroke="#cfe0f2" stroke-width="5"
+          stroke-linecap="round" opacity=".55"/>
+  </g>
+
+  <!-- little fishing boat: lantern missing -->
+  <g transform="translate(196 522)">
+    <path d="M-84 -12 h172 l-24 36 q-62 16 -124 0 Z" fill="#2e6b7a"/>
+    <path d="M-84 -12 h172 l-6 13 h-160 Z" fill="#3a8799"/>
+    <line x1="6" y1="-12" x2="6" y2="-84" stroke="#5b3a26" stroke-width="6" stroke-linecap="round"/>
+    <path d="M12 -82 L12 -26 L62 -26 Z" fill="#fdf6e3"/>
+    ${v ? "" : lantern(-52, -52, .8, "#ffb84d", "#e2543e")}
+    ${cat(38, -22, .62, "#4a4a58", true)}
+  </g>
+
+  <!-- buoy: colour swap -->
+  <g transform="translate(352 506)">
+    <path d="M-24 26 L0 -34 L24 26 Z" fill="${v ? "#5b8dd9" : "#e2543e"}"/>
+    <rect x="-15" y="-4" width="30" height="12" fill="#fdf6e3"/>
+    <circle cx="0" cy="-42" r="8" fill="#ffd166"/>
+    <ellipse cx="0" cy="34" rx="40" ry="8" fill="#cfe0f2" opacity=".45"/>
+  </g>
+
+  <!-- dock crates: fish appears -->
+  <g>
+    <rect x="556" y="540" width="244" height="16" rx="5" fill="#6b4a30"/>
+    ${[584, 650, 716, 772].map(x => `<rect x="${x}" y="552" width="13" height="48" fill="#54382a"/>`).join("")}
+    ${crate(612, 522, v)}${crate(688, 522, false)}${crate(650, 486, false)}
+    ${v ? "" : `<g transform="translate(756 500)">
+      <path d="M0 -34 v20" stroke="#8d99ae" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="0" cy="-42" r="9" fill="none" stroke="#8d99ae" stroke-width="6"/>
+      <path d="M-26 6 q4 26 26 26 q22 0 26 -26 l-10 8 M26 6 l-4 -14 M-26 6 l4 -14"
+            fill="none" stroke="#8d99ae" stroke-width="7" stroke-linecap="round"/>
+    </g>`}
+  </g>
+  ${bird(596, 452, .8, "#f4f1e6", false)}
+  <ellipse cx="400" cy="594" rx="440" ry="22" fill="#000" opacity=".16"/>`;
+}
+
+/* ============================================================
+   Scene 3 — Autumn Market
+   ============================================================ */
+function sceneMarket(v) {
+  const pumpkin = (x, y, s, c) => `
+    <g transform="translate(${x} ${y}) scale(${s})">
+      <ellipse cx="0" cy="0" rx="30" ry="24" fill="${c}"/>
+      <ellipse cx="0" cy="0" rx="17" ry="24" fill="#00000014"/>
+      <ellipse cx="0" cy="0" rx="30" ry="24" fill="none" stroke="#00000022" stroke-width="3"/>
+      <path d="M-3 -22 q2 -12 12 -14" fill="none" stroke="#4c7a3f" stroke-width="7" stroke-linecap="round"/>
+    </g>`;
+  const apple = (x, y, c) => `
+    <g transform="translate(${x} ${y})">
+      <circle cx="-8" cy="2" r="13" fill="${c}"/><circle cx="8" cy="2" r="13" fill="${c}"/>
+      <path d="M0 -8 q2 -10 8 -13" stroke="#6b4429" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="13" cy="-14" rx="8" ry="4.5" fill="#4c9459" transform="rotate(-24 13 -14)"/>
+      <ellipse cx="-9" cy="-3" rx="4.5" ry="7" fill="#ffffff55"/>
+    </g>`;
+  const jar = (x, y, c) => `
+    <g transform="translate(${x} ${y})">
+      <rect x="-17" y="-34" width="34" height="46" rx="9" fill="${c}"/>
+      <rect x="-17" y="-34" width="34" height="46" rx="9" fill="#ffffff22"/>
+      <rect x="-19" y="-44" width="38" height="12" rx="5" fill="#8a5a3b"/>
+      <rect x="-11" y="-18" width="22" height="18" rx="4" fill="#fdf6e3"/>
+      <circle cx="0" cy="-9" r="5" fill="${c}"/>
+    </g>`;
+  const flagCols = ["#e2543e", "#ffb84d", "#39c2a5", "#5b8dd9", "#ff8fab"];
+  const bunting = (x1, y1, x2, y2, skip) => {
+    let out = `<path d="M${x1} ${y1} Q${(x1 + x2) / 2} ${Math.max(y1, y2) + 56} ${x2} ${y2}"
+                 fill="none" stroke="#4a3626" stroke-width="3"/>`;
+    for (let i = 0; i < 9; i++) {
+      if (i === skip) continue;
+      const t = (i + .5) / 9;
+      const x = (1 - t) * (1 - t) * x1 + 2 * (1 - t) * t * (x1 + x2) / 2 + t * t * x2;
+      const y = (1 - t) * (1 - t) * y1 + 2 * (1 - t) * t * (Math.max(y1, y2) + 56) + t * t * y2;
+      out += `<path d="M${x - 15} ${y} h30 l-15 30 Z" fill="${flagCols[i % 5]}"/>`;
+    }
+    return out;
+  };
+  return `
+  <defs>
+    <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fb2d9"/><stop offset=".65" stop-color="#cfe3ee"/>
+      <stop offset="1" stop-color="#f7e3bd"/>
+    </linearGradient>
+    <linearGradient id="ground3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c9a06b"/><stop offset="1" stop-color="#9c7443"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#sky3)"/>
+  <circle cx="96" cy="88" r="42" fill="#fff3cf"/><circle cx="96" cy="88" r="62" fill="#fff3cf" opacity=".35"/>
+  ${cloud(330, 78, 1, "#ffffff", .92)}${cloud(640, 112, .85, "#ffffff", .88)}
+  <path d="M0 330 Q200 282 420 322 T800 306 V600 H0 Z" fill="#8fae6b"/>
+  <path d="M0 404 H800 V600 H0 Z" fill="url(#ground3)"/>
+  ${[452, 508, 562].map(y =>
+    `<path d="M0 ${y} Q400 ${y - 22} 800 ${y}" fill="none" stroke="#8a6238" stroke-width="5" opacity=".45"/>`).join("")}
+  ${roundTree(84, 356, 1.25, "#d97b36", "#e89a3d")}
+  ${roundTree(724, 348, 1.15, "#c95f36", "#e07f3a")}
+  ${pine(196, 368, .95, "#3d6b4f", "#4c8a5f")}${pine(612, 372, .9, "#3d6b4f", "#4c8a5f")}
+  ${bunting(120, 210, 400, 168, v ? 2 : -1)}
+  ${bunting(400, 168, 686, 214, -1)}
+
+  <!-- market stall: awning stripe colour -->
+  <g>
+    <rect x="238" y="300" width="16" height="196" fill="#7c4a2d"/>
+    <rect x="546" y="300" width="16" height="196" fill="#7c4a2d"/>
+    <path d="M206 306 L258 216 h284 l52 90 q-26 20 -52 0 q-26 20 -52 0 q-26 20 -52 0
+             q-26 20 -52 0 q-26 20 -52 0 q-26 20 -52 0 q-26 20 -52 0 Z" fill="#fdf6e3"/>
+    ${[0,1,2,3,4,5].map(i => {
+      const x = 232 + i * 56;
+      const col = (v && i === 3) ? "#39c2a5" : "#d64541";
+      return `<path d="M${x} 306 L${x + 26} 216 h28 L${x + 28} 306 q-14 10 -28 0 Z" fill="${col}"/>`;
+    }).join("")}
+    <rect x="222" y="404" width="356" height="22" rx="7" fill="#96603a"/>
+    <rect x="234" y="426" width="332" height="70" rx="8" fill="#a9744f"/>
+    ${[268, 332, 396, 460, 524].map(x =>
+      `<line x1="${x}" y1="430" x2="${x}" y2="492" stroke="#8a5a3b" stroke-width="5"/>`).join("")}
+    <!-- crates on the counter -->
+    <g>
+      <rect x="246" y="362" width="104" height="44" rx="7" fill="#b4835a"/>
+      ${apple(272, 360, "#d64541")}${apple(300, 354, v ? "#8fce4e" : "#d64541")}${apple(328, 360, "#e8873a")}
+      <rect x="366" y="362" width="104" height="44" rx="7" fill="#b4835a"/>
+      ${apple(392, 360, "#e8b13a")}${apple(420, 354, "#d64541")}${apple(448, 360, "#8fce4e")}
+    </g>
+    ${jar(508, 398, "#e8873a")}${jar(546, 398, "#c9403d")}
+    <!-- hanging scale -->
+    <g transform="translate(292 306)">
+      <line x1="0" y1="0" x2="0" y2="30" stroke="#4a3626" stroke-width="4"/>
+      <line x1="-38" y1="38" x2="38" y2="38" stroke="#4a3626" stroke-width="5" stroke-linecap="round"/>
+      <path d="M-38 38 l-14 26 h28 Z" fill="none" stroke="#4a3626" stroke-width="3"/>
+      <path d="M-58 64 a20 10 0 0 0 40 0 Z" fill="#c9a227"/>
+      <path d="M38 38 l-14 26 h28 Z" fill="none" stroke="#4a3626" stroke-width="3"/>
+      <path d="M18 64 a20 10 0 0 0 40 0 Z" fill="#c9a227"/>
+      ${apple(-38, 56, "#d64541")}
+    </g>
+    <!-- price sign: 5 -> 6 -->
+    <g transform="translate(486 318) rotate(-4)">
+      <rect x="-46" y="-30" width="92" height="62" rx="9" fill="#fdf6e3" stroke="#96603a" stroke-width="5"/>
+      <text x="0" y="-6" text-anchor="middle" font-size="16" font-weight="700" fill="#7c4a2d"
+            font-family="Georgia,serif">APPLES</text>
+      <text x="0" y="24" text-anchor="middle" font-size="30" font-weight="900" fill="#c9403d"
+            font-family="Georgia,serif">${v ? "6" : "5"}¢</text>
+    </g>
+  </g>
+
+  <!-- pumpkins: one extra -->
+  ${pumpkin(150, 522, 1.15, "#e07f2e")}${pumpkin(216, 540, .9, "#d96f26")}
+  ${v ? pumpkin(96, 552, .8, "#e89a3d") : ""}
+  ${pumpkin(640, 528, 1.05, "#e07f2e")}${pumpkin(706, 548, .85, "#c95f26")}
+
+  <!-- kettle cart: steam -->
+  <g transform="translate(662 420)">
+    <rect x="-58" y="30" width="116" height="14" rx="6" fill="#7c4a2d"/>
+    <circle cx="-38" cy="62" r="17" fill="#4a3626"/><circle cx="38" cy="62" r="17" fill="#4a3626"/>
+    <circle cx="-38" cy="62" r="6" fill="#c9a227"/><circle cx="38" cy="62" r="6" fill="#c9a227"/>
+    <path d="M-34 30 q-6 -52 34 -52 q40 0 34 52 Z" fill="#5b8dd9"/>
+    <path d="M32 -6 L62 -26 l8 12 L40 8 Z" fill="#4a76b8"/>
+    <path d="M-32 -2 Q-54 -24 -34 -40" fill="none" stroke="#4a76b8" stroke-width="8"/>
+    <rect x="-14" y="-34" width="28" height="12" rx="5" fill="#4a3626"/>
+    ${v ? "" : `<path d="M66 -34 q10 -14 0 -26 q-8 -10 2 -22" fill="none" stroke="#ffffff"
+                   stroke-width="7" stroke-linecap="round" opacity=".85"/>`}
+    ${jar(-72, 24, "#39a5c2")}
+  </g>
+
+  <!-- scarecrow-ish keeper with scarf: colour swap -->
+  <g transform="translate(140 428)">
+    <line x1="0" y1="-96" x2="0" y2="72" stroke="#7c4a2d" stroke-width="9" stroke-linecap="round"/>
+    <line x1="-56" y1="-52" x2="56" y2="-64" stroke="#7c4a2d" stroke-width="8" stroke-linecap="round"/>
+    <path d="M-34 -66 h68 l10 96 h-88 Z" fill="#5a7d4f"/>
+    <path d="M-34 -66 h68 l3 26 h-74 Z" fill="#4c6b42"/>
+    <circle cx="0" cy="-92" r="27" fill="#f2cf9e"/>
+    <ellipse cx="0" cy="-112" rx="44" ry="11" fill="#e8b13a"/>
+    <path d="M-24 -112 a24 20 0 0 1 48 0 Z" fill="#f2c14e"/>
+    <circle cx="-9" cy="-94" r="3" fill="#223"/><circle cx="9" cy="-94" r="3" fill="#223"/>
+    <path d="M-9 -80 q9 8 18 0" stroke="#223" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="-18" cy="-84" r="5.5" fill="#f0a08a" opacity=".8"/>
+    <circle cx="18" cy="-84" r="5.5" fill="#f0a08a" opacity=".8"/>
+    <path d="M-24 -70 q24 14 48 0 l-4 18 q-20 10 -40 0 Z" fill="${v ? "#5b8dd9" : "#c9403d"}"/>
+    <path d="M16 -54 l8 40 l-18 4 l-6 -38 Z" fill="${v ? "#4a76b8" : "#a93232"}"/>
+    ${bird(52, -78, .78, "#e8873a", true)}
+  </g>
+
+  ${cat(452, 532, .95, "#8a8a96", !v)}
+  ${lantern(268, 478, .9, "#ffb84d", "#e2543e")}
+  ${v ? "" : lantern(540, 478, .9, "#ffb84d", "#39a5c2")}
+  ${flower(330, 560, .95, "#e8873a")}${flower(372, 576, .8, "#d64541")}
+  ${flower(540, 566, .9, "#ffb84d")}
+  <!-- falling leaves: one leaf colour -->
+  ${[[238,150,"#e8873a"],[356,108,"#d96f26"],[520,138,"#e8b13a"],[664,176,"#d96f26"],
+     [448,196, v ? "#39c2a5" : "#e8873a"],[176,262,"#e8b13a"]].map(([x,y,c]) =>
+    `<path d="M${x} ${y} q16 -14 30 -4 q-8 18 -28 16 q-8 -4 -2 -12 Z" fill="${c}" opacity=".92"/>`).join("")}
+  <ellipse cx="400" cy="594" rx="440" ry="22" fill="#000" opacity=".14"/>`;
+}
+
+/* ============================================================
+   Level definitions — difference hotspots in 800×600 space
+   ============================================================ */
+const LEVELS = [
+  {
+    name: "Lantern Cottage",
+    tagline: "Two pictures, ten quiet changes. Click a difference in either picture.",
+    scene: sceneCottage,
+    diffs: [
+      { x: 688, y: 92,  r: 52, label: "The crescent moon filled itself in" },
+      { x: 560, y: 108, r: 42, label: "Two puffs of chimney smoke drifted off" },
+      { x: 351, y: 379, r: 52, label: "The left window went dark" },
+      { x: 302, y: 344, r: 34, label: "One string-light bulb turned teal" },
+      { x: 418, y: 414, r: 38, label: "The wreath lost its red bow" },
+      { x: 110, y: 425, r: 52, label: "The TEA sign now points the other way" },
+      { x: 348, y: 216, r: 42, label: "The roof bird flew away" },
+      { x: 188, y: 540, r: 44, label: "A third mushroom sprouted" },
+      { x: 648, y: 508, r: 52, label: "The watering can turned red" },
+      { x: 362, y: 478, r: 40, label: "A potted bloom changed colour" },
+    ],
+  },
+  {
+    name: "Harbor at Dusk",
+    tagline: "The tide came in and rearranged a few things. Find all ten.",
+    scene: sceneHarbor,
+    diffs: [
+      { x: 560, y: 168, r: 44, label: "A gull left the sky" },
+      { x: 154, y: 297, r: 44, label: "A lighthouse stripe turned green" },
+      { x: 154, y: 228, r: 36, label: "The lamp room went dark" },
+      { x: 300, y: 292, r: 62, label: "The light beam vanished" },
+      { x: 522, y: 282, r: 52, label: "The sail's star became a moon" },
+      { x: 496, y: 193, r: 42, label: "The flag changed colour" },
+      { x: 144, y: 470, r: 44, label: "The little boat lost its lantern" },
+      { x: 352, y: 498, r: 50, label: "The buoy turned blue" },
+      { x: 612, y: 500, r: 48, label: "A fish appeared in the crate" },
+      { x: 756, y: 492, r: 48, label: "The anchor is gone" },
+    ],
+  },
+  {
+    name: "Autumn Market",
+    tagline: "Market day, and someone has been tidying. Ten changes to spot.",
+    scene: sceneMarket,
+    diffs: [
+      { x: 198, y: 238, r: 44, label: "A bunting flag is missing" },
+      { x: 463, y: 200, r: 36, label: "One falling leaf turned teal" },
+      { x: 437, y: 262, r: 48, label: "An awning stripe changed colour" },
+      { x: 300, y: 350, r: 40, label: "A red apple turned green" },
+      { x: 486, y: 318, r: 52, label: "The price went up a cent" },
+      { x: 96,  y: 544, r: 46, label: "An extra pumpkin rolled in" },
+      { x: 728, y: 356, r: 46, label: "The kettle stopped steaming" },
+      { x: 140, y: 362, r: 46, label: "The keeper's scarf turned blue" },
+      { x: 540, y: 478, r: 44, label: "A lantern by the stall vanished" },
+      { x: 430, y: 540, r: 42, label: "The market cat lost its bell" },
+    ],
+  },
+];
+
+/* ============================================================
+   Engine
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const stages = [$("stageA"), $("stageB")];
+let levelIdx = 0, found = new Set(), mistakes = 0, hints = 3, score = 1000;
+let startAt = 0, timerId = null, finished = false, soundOn = true;
+let best = {};            // levelIdx -> stars
+const reticle = { x: W / 2, y: H / 2, stage: 0 };
+
+const PRAISE = ["Found it!", "Sharp eyes!", "There it is!", "Nicely spotted!",
+                "The keeper approves.", "One more lantern lit."];
+const MISS = ["Not there — keep looking.", "That part is unchanged.",
+              "Nope, the keeper checked twice.", "Close, but no change there."];
+
+function fmtTime(s) { return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+function elapsed() { return finished ? finalSecs : Math.floor((Date.now() - startAt) / 1000); }
+let finalSecs = 0;
+
+let audioCtx = null;
+function beep(freq, dur, type, gain) {
+  if (!soundOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(gain || .12, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001, audioCtx.currentTime + dur);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (e) { /* sound is optional */ }
+}
+const sndFound = () => { beep(880, .16); setTimeout(() => beep(1318, .22), 90); };
+const sndMiss  = () => beep(196, .2, "triangle", .1);
+const sndWin   = () => [659, 880, 1108, 1318].forEach((f, i) =>
+                          setTimeout(() => beep(f, .34), i * 130));
+
+function setMsg(text, cls) {
+  const m = $("msg"); m.textContent = text; m.className = "msg " + (cls || "");
+}
+
+function renderLevels() {
+  $("levels").innerHTML = LEVELS.map((l, i) =>
+    `<button class="lvl-btn ${i === levelIdx ? "active" : ""}" data-lvl="${i}">
+       ${i + 1}. ${l.name}${best[i] ? `<span class="stars">${"★".repeat(best[i])}</span>` : ""}
+     </button>`).join("");
+  document.querySelectorAll("[data-lvl]").forEach(b =>
+    b.addEventListener("click", () => loadLevel(+b.dataset.lvl)));
+}
+
+function loadLevel(i) {
+  levelIdx = i; found = new Set(); mistakes = 0; hints = 3; score = 1000;
+  finished = false; finalSecs = 0; startAt = Date.now();
+  const L = LEVELS[i];
+  $("tagline").textContent = L.tagline;
+  $("sceneNameA").textContent = L.name;
+  $("sceneNameB").textContent = L.name;
+  stages[0].innerHTML =
+    `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${L.scene(0)}</svg>
+     <div class="reticle"></div>`;
+  stages[1].innerHTML =
+    `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${L.scene(1)}</svg>
+     <div class="reticle"></div>`;
+  $("overlay").classList.remove("show");
+  setMsg("Ten differences are hiding. Click one in either picture.");
+  renderLevels(); updateHud();
+  clearInterval(timerId);
+  timerId = setInterval(() => { $("time").textContent = fmtTime(elapsed()); }, 500);
+  $("time").textContent = "0:00";
+}
+
+function updateHud() {
+  const total = LEVELS[levelIdx].diffs.length;
+  $("remain").textContent = total - found.size;
+  $("found").textContent = found.size;
+  $("score").textContent = Math.max(0, score);
+  $("mistakes").textContent = mistakes;
+  $("hintsLeft").textContent = `(${hints})`;
+  $("hintBtn").disabled = hints <= 0 || finished;
+  $("dots").innerHTML = LEVELS[levelIdx].diffs.map((_, i) =>
+    `<span class="dot ${found.has(i) ? "on" : ""}"></span>`).join("");
+}
+
+function place(el, x, y, d) {
+  el.style.left = (x / W * 100) + "%";
+  el.style.top = (y / H * 100) + "%";
+  if (d) { el.style.width = (d * 2 / W * 100) + "%"; el.style.aspectRatio = "1"; }
+}
+
+function guess(x, y, stageEl) {
+  if (finished) return;
+  const diffs = LEVELS[levelIdx].diffs;
+  let hit = -1, bestDist = 1e9;
+  diffs.forEach((d, i) => {
+    if (found.has(i)) return;
+    const dist = Math.hypot(x - d.x, y - d.y);
+    if (dist <= d.r && dist < bestDist) { hit = i; bestDist = dist; }
+  });
+  if (hit >= 0) {
+    found.add(hit);
+    score += 25;
+    const d = diffs[hit], n = found.size;
+    stages.forEach(st => {
+      const m = document.createElement("div");
+      m.className = "marker"; m.innerHTML = `<b>${n}</b>`;
+      place(m, d.x, d.y, Math.max(30, d.r * .82));
+      st.appendChild(m);
+    });
+    sndFound();
+    const left = diffs.length - found.size;
+    setMsg(`${PRAISE[Math.floor(Math.random() * PRAISE.length)]} ${d.label}.` +
+           (left ? ` ${left} still hidden.` : ""), "good");
+    updateHud();
+    if (left === 0) win();
+  } else {
+    mistakes++; score -= 40;
+    const m = document.createElement("div");
+    m.className = "miss"; m.textContent = "✕";
+    place(m, x, y);
+    stageEl.appendChild(m);
+    setTimeout(() => m.remove(), 850);
+    stageEl.classList.remove("shake"); void stageEl.offsetWidth;
+    stageEl.classList.add("shake");
+    sndMiss();
+    setMsg(MISS[Math.floor(Math.random() * MISS.length)], "bad");
+    updateHud();
+  }
+}
+
+function win() {
+  finished = true; finalSecs = Math.floor((Date.now() - startAt) / 1000);
+  clearInterval(timerId);
+  score += Math.max(0, 300 - finalSecs) ; // gentle speed bonus
+  const stars = (mistakes <= 2 && hints >= 2) ? 3 : (mistakes <= 6 ? 2 : 1);
+  best[levelIdx] = Math.max(best[levelIdx] || 0, stars);
+  $("winStars").textContent = "★★★".slice(0, stars) + "☆☆☆".slice(0, 3 - stars);
+  $("winTitle").textContent = levelIdx === LEVELS.length - 1
+    ? "Every scene solved, keeper!" : "Every lantern accounted for!";
+  $("winText").textContent =
+    `You found all ten changes in ${LEVELS[levelIdx].name} in ${fmtTime(finalSecs)}` +
+    (mistakes ? `, with ${mistakes} wrong guess${mistakes > 1 ? "es" : ""}.` : ", without a single wrong guess.");
+  $("winTime").textContent = fmtTime(finalSecs);
+  $("winScore").textContent = Math.max(0, score);
+  $("winMistakes").textContent = mistakes;
+  $("nextBtn").textContent = levelIdx === LEVELS.length - 1 ? "↺ Back to scene 1" : "Next scene →";
+  updateHud(); renderLevels(); sndWin();
+  setTimeout(() => $("overlay").classList.add("show"), 650);
+}
+
+function useHint() {
+  if (finished || hints <= 0) return;
+  const remaining = LEVELS[levelIdx].diffs
+    .map((d, i) => ({ d, i })).filter(o => !found.has(o.i));
+  if (!remaining.length) return;
+  const pick = remaining[Math.floor(Math.random() * remaining.length)].d;
+  hints--; score -= 60;
+  stages.forEach(st => {
+    const ring = document.createElement("div");
+    ring.className = "hintring";
+    place(ring, pick.x, pick.y, pick.r * 1.55);
+    st.appendChild(ring);
+    setTimeout(() => ring.remove(), 3100);
+  });
+  beep(1046, .18);
+  setMsg("The keeper's lantern glows near one change…", "");
+  updateHud();
+}
+
+/* ---------- input: mouse ---------- */
+stages.forEach((st, si) => {
+  st.addEventListener("click", e => {
+    const r = st.getBoundingClientRect();
+    guess((e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H, st);
+  });
+  st.addEventListener("focus", () => { reticle.stage = si; st.classList.add("kb"); drawReticle(); });
+  st.addEventListener("blur", () => st.classList.remove("kb"));
+});
+
+/* ---------- input: keyboard ---------- */
+function drawReticle() {
+  stages.forEach((st, si) => {
+    const el = st.querySelector(".reticle");
+    if (el) place(el, reticle.x, reticle.y);
+  });
+}
+document.addEventListener("keydown", e => {
+  const k = e.key.toLowerCase();
+  if (k === "h") { useHint(); return; }
+  if (k === "r") { loadLevel(levelIdx); return; }
+  const st = stages[reticle.stage];
+  if (document.activeElement !== st) return;
+  const step = e.shiftKey ? 42 : 16;
+  if (e.key === "ArrowLeft")  { reticle.x = Math.max(0, reticle.x - step); e.preventDefault(); }
+  if (e.key === "ArrowRight") { reticle.x = Math.min(W, reticle.x + step); e.preventDefault(); }
+  if (e.key === "ArrowUp")    { reticle.y = Math.max(0, reticle.y - step); e.preventDefault(); }
+  if (e.key === "ArrowDown")  { reticle.y = Math.min(H, reticle.y + step); e.preventDefault(); }
+  if (e.key === "Enter" || e.key === " ") {
+    guess(reticle.x, reticle.y, st); e.preventDefault();
+  }
+  drawReticle();
+});
+
+$("hintBtn").addEventListener("click", useHint);
+$("restartBtn").addEventListener("click", () => loadLevel(levelIdx));
+$("againBtn").addEventListener("click", () => loadLevel(levelIdx));
+$("nextBtn").addEventListener("click", () =>
+  loadLevel((levelIdx + 1) % LEVELS.length));
+$("soundBtn").addEventListener("click", () => {
+  soundOn = !soundOn;
+  $("soundBtn").textContent = soundOn ? "🔊 Sound" : "🔇 Muted";
+  $("soundBtn").setAttribute("aria-pressed", String(soundOn));
+});
+
+loadLevel(0);
+</script>
+</body>
+</html>
